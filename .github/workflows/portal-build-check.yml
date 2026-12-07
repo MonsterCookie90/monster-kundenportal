@@ -1,0 +1,36 @@
+name: Portal Build-Pruefung
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: ['entwicklung/kundenplattform-2026-12-07']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install
+      - run: npm run build
+        env:
+          VITE_BASE_PATH: /monster-kundenportal/
+      - name: Vorschau-Dateien pruefen
+        run: |
+          test -s dist/index.html
+          test -s dist/kundencenter.html
+          test -s dist/downloads.html
+          test -s dist/firmenzugang.html
+          test -s dist/service.html
+          test -s dist/systemstatus.html
+          test -s dist/versionen.html
+          node --check dist/kundencenter.js
+          node --check dist/kundencenter-workspace.js
+          node --check dist/mds-service.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portal-build-preview
+          path: dist
